@@ -306,10 +306,10 @@ static void draw_nt(int which, int y0, int y1) {
 
 /* The scanline from which a $2000 write at CPU cycle `t` (counted from the
  * start of VBlank) takes effect: rendering starts 21 lines (VBlank and the
- * pre-render line) in, and a write shows from the next line. */
-static int write_line(double t) {
-    double line = (t - 21 * 341.0 / 3) / (341.0 / 3);
-    int l = (int)line + 1;
+ * pre-render line) in, and a write shows from the next line.  A line is 341
+ * PPU dots, 341/3 CPU cycles, so the line is counted in dots, 3 a cycle. */
+static int write_line(int t) {
+    int l = (3 * t - 21 * 341) / 341 + 1;
     return l < 0 ? 0 : (l > 240 ? 240 : l);
 }
 
@@ -329,13 +329,13 @@ void Story_Draw(void) {
     int x2 = (phase == PH_OPEN) ? shutter_b : shutter_a;
     int cur = (phase == PH_OPEN) ? NT_CLOSED : NT_OPEN;   /* soft2000 at the frame's top */
     int y = 0;
-    double t = 3209;
+    int t = 3209;
     for (int i = 0; i < 7; i++) {
-        int l1 = write_line(t + 11 + x1 * 105.0);
+        int l1 = write_line(t + 11 + x1 * 105);
         draw_nt(cur, y, l1);
         y = l1 > y ? l1 : y;
         cur = NT_OPEN;
-        int l2 = write_line(t + 11 + x1 * 105.0 + 8 + x2 * 105.0);
+        int l2 = write_line(t + 11 + x1 * 105 + 8 + x2 * 105);
         draw_nt(cur, y, l2);
         y = l2 > y ? l2 : y;
         cur = NT_CLOSED;
