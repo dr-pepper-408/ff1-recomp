@@ -63,6 +63,8 @@ typedef struct {
     uint8_t pixels[PPU_HEIGHT][PPU_WIDTH];   ///< Palette RAM index per pixel.
     uint8_t palette[32];                     ///< NES color per palette entry.
     uint8_t overlay[PPU_HEIGHT][PPU_WIDTH];  ///< Debug tint (PPU_OVERLAY_*).
+    uint8_t overlay_used;   ///< Ppu_OverlayRect was called since the overlay
+                            ///< was last cleared: otherwise it is all NONE.
     int clip_x0, clip_y0, clip_x1, clip_y1;  ///< Drawing clip rectangle.
     int bg_top, bg_rows;    ///< Rows outside [bg_top, bg_top+bg_rows) show the
                             ///< backdrop color, as with BG rendering switched

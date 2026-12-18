@@ -46,7 +46,10 @@ void Ppu_Clear(uint8_t index) {
     s_group = 0;
     s_party = 0;
     memset(g_ppu.pixels, index & 0x1F, sizeof(g_ppu.pixels));
-    memset(g_ppu.overlay, PPU_OVERLAY_NONE, sizeof(g_ppu.overlay));
+    if (g_ppu.overlay_used) {
+        memset(g_ppu.overlay, PPU_OVERLAY_NONE, sizeof(g_ppu.overlay));
+        g_ppu.overlay_used = 0;
+    }
     Ppu_ResetClip();
     g_ppu.bg_top = 0;
     g_ppu.bg_rows = PPU_HEIGHT;
@@ -150,6 +153,7 @@ void Ppu_SetPixel(int x, int y, uint8_t index) {
 }
 
 void Ppu_OverlayRect(int x, int y, int w, int h, uint8_t tint) {
+    g_ppu.overlay_used = 1;
     for (int py = y; py < y + h; py++)
         for (int px = x; px < x + w; px++)
             if (px >= 0 && px < PPU_WIDTH && py >= 0 && py < PPU_HEIGHT)
@@ -176,7 +180,7 @@ void Ppu_ToRGBA(uint32_t* out, int pitch_px) {
             if (x >= g_ppu.mono_x0[y] && x < g_ppu.mono_x1[y]) color &= 0x30;   /* grey column */
             const uint8_t* c = nes_master_palette[color];
             uint32_t r = emphasize(c[0], 1), g = emphasize(c[1], 2), b = emphasize(c[2], 4);
-            uint8_t tint = g_ppu.overlay[y][x];
+            uint8_t tint = g_ppu.overlay_used ? g_ppu.overlay[y][x] : PPU_OVERLAY_NONE;
             if (tint == PPU_OVERLAY_GREEN)    { r = r * 2 / 3;       g = (g * 2 + 255) / 3; b = b * 2 / 3; }
             else if (tint == PPU_OVERLAY_RED) { r = (r * 2 + 255) / 3; g = g * 2 / 3;       b = b * 2 / 3; }
             row[x] = (r << 24) | (g << 16) | (b << 8) | 0xFFu;
