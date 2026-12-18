@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "rom.h"
+#include "config.h"
 
 static uint8_t* g_rom;
 
@@ -47,14 +48,39 @@ void Rom_Sha1Hex(const uint8_t* data, size_t size, char out[41]) {
     for (int k = 0; k < 5; k++) sprintf(out + k * 8, "%08x", (unsigned)h[k]);
 }
 
+/* ---- Running sums ---- */
+
+void Rom_Sums(const uint8_t* data, size_t size, uint32_t sums[2]) {
+    uint32_t a = 0, b = 0, w;
+    size_t i = 0;
+#if defined __GNUC__
+    /* Aligned: one load a word, where memcpy may be a call */
+    typedef uint32_t __attribute__((may_alias)) word;
+    if (((uintptr_t)data & 3) == 0)
+        for (const word* p = (const word*)data; i + 4 <= size; i += 4) { a += *p++; b += a; }
+#endif
+    for (; i + 4 <= size; i += 4) { memcpy(&w, data + i, 4); a += w; b += a; }
+    sums[0] = a;
+    sums[1] = b;
+}
+
 /* ---- Loading ---- */
 
 RomStatus Rom_LoadMemory(const uint8_t* data, size_t size) {
     if (size == ROM_SIZE + 16) { data += 16; size -= 16; }      /* (an iNES header) */
     if (size != ROM_SIZE) return ROM_ERR_SIZE;
+#if FF1_ROM_QUICK_CHECK
+    static const uint16_t one = 1;
+    int little = *(const uint8_t*)&one;
+    uint32_t sums[2];
+    Rom_Sums(data, size, sums);
+    if (sums[0] != (little ? ROM_SUMS_LE_A : ROM_SUMS_BE_A) ||
+        sums[1] != (little ? ROM_SUMS_LE_B : ROM_SUMS_BE_B)) return ROM_ERR_HASH;
+#else
     char hex[41];
     Rom_Sha1Hex(data, size, hex);
     if (strcmp(hex, ROM_SHA1) != 0) return ROM_ERR_HASH;
+#endif
     if (!g_rom) g_rom = malloc(ROM_SIZE);
     if (!g_rom) return ROM_ERR_FILE;
     memcpy(g_rom, data, ROM_SIZE);

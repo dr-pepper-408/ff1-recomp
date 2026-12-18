@@ -11,6 +11,14 @@
 //      level-1 starting party). ----
 #define FF1_DEBUG_STATE        1
 
+// ---- ROM check: 0 checks the ROM's SHA-1; 1 checks two running sums of its
+//      32-bit words instead (Rom_Sums), about a thirtieth of the work, for
+//      slow CPUs.  Either tells Final Fantasy (USA) from other versions and
+//      modified copies.  Can be set from the build (-DFF1_ROM_QUICK_CHECK=1). ----
+#ifndef FF1_ROM_QUICK_CHECK
+#define FF1_ROM_QUICK_CHECK    0
+#endif
+
 // NTSC NES frame rate (60.0988 Hz), as nanoseconds per frame.  Game logic
 // advances in whole frames of this length (fixed timestep in game.c).
 #define NES_FRAME_NS          16639267ULL
