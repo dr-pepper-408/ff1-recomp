@@ -18,6 +18,13 @@
 /* The SHA-1 of the 256 KB of Final Fantasy (USA). */
 #define ROM_SHA1 "c9cfbf5455085e198dce039298b083cd6fc88bce"
 
+/* Its Rom_Sums, for FF1_ROM_QUICK_CHECK (config.h): the words are read in the
+ * CPU's byte order, so there is a pair for each order. */
+#define ROM_SUMS_LE_A 0x78F3B663u
+#define ROM_SUMS_LE_B 0x9015EA7Au
+#define ROM_SUMS_BE_A 0x1F531646u
+#define ROM_SUMS_BE_B 0x0FCAAA19u
+
 typedef enum {
     ROM_OK = 0,
     ROM_ERR_FILE,       ///< can't be read
@@ -42,3 +49,8 @@ const char* Rom_StatusText(RomStatus s);
 
 /** SHA-1 of `size` bytes as 40 hex digits (and a NUL) into `out`. */
 void Rom_Sha1Hex(const uint8_t* data, size_t size, char out[41]);
+
+/** Two running sums, modulo 2^32, of the 32-bit words (in the CPU's byte
+ *  order) of `size` bytes, a multiple of 4: sums[0] adds the words, sums[1]
+ *  adds sums[0] after each word, so it also changes when words move. */
+void Rom_Sums(const uint8_t* data, size_t size, uint32_t sums[2]);

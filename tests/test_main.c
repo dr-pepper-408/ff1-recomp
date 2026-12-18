@@ -865,6 +865,24 @@ static void test_rom(void) {
     Rom_Sha1Hex((const uint8_t*)"abc", 3, hex);
     CHECK(strcmp(hex, "a9993e364706816aba3e25717850c26c9cd0d89d") == 0);
 
+    /* The running sums: words in either order, aligned or not */
+    static uint32_t buf[4];
+    uint8_t* bytes = (uint8_t*)buf;
+    uint32_t w1, w2, sums[2];
+    memcpy(bytes, "abcdefgh", 8);
+    memcpy(&w1, "abcd", 4);
+    memcpy(&w2, "efgh", 4);
+    Rom_Sums(bytes, 0, sums);
+    CHECK(sums[0] == 0 && sums[1] == 0);
+    Rom_Sums(bytes, 8, sums);
+    CHECK(sums[0] == w1 + w2 && sums[1] == 2 * w1 + w2);
+    memcpy(bytes + 1, "abcdefgh", 8);
+    Rom_Sums(bytes + 1, 8, sums);
+    CHECK(sums[0] == w1 + w2 && sums[1] == 2 * w1 + w2);
+    memcpy(bytes, "efghabcd", 8);
+    Rom_Sums(bytes, 8, sums);
+    CHECK(sums[0] == w1 + w2 && sums[1] == 2 * w2 + w1);
+
     /* A file of the wrong size, and the right size with other contents */
     static uint8_t junk[ROM_SIZE + 16];
     CHECK(Rom_LoadMemory(junk, 1000) == ROM_ERR_SIZE);
@@ -881,6 +899,15 @@ static void test_rom(void) {
     CHECK(n == ROM_SIZE + 16);
     CHECK(Rom_LoadMemory(junk, n) == ROM_OK);
     CHECK(Rom_LoadMemory(junk + 16, ROM_SIZE) == ROM_OK);
+    static const uint16_t one = 1;
+    int little = *(const uint8_t*)&one;
+    Rom_Sums(junk + 16, ROM_SIZE, sums);
+    CHECK(sums[0] == (little ? ROM_SUMS_LE_A : ROM_SUMS_BE_A) &&
+          sums[1] == (little ? ROM_SUMS_LE_B : ROM_SUMS_BE_B));
+    junk[16 + 0x1234]++;                              /* one byte changed */
+    CHECK(Rom_LoadMemory(junk, n) == ROM_ERR_HASH);
+    junk[16 + 0x1234]--;
+    CHECK(Rom_LoadMemory(junk, n) == ROM_OK);
     CHECK(Rom_Data() != NULL && Rom_Bank(1, 0)[0] == junk[16 + ROM_BANK_SIZE]);
 }
 
