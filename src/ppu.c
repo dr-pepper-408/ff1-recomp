@@ -101,6 +101,10 @@ static inline int chr_pixel(const uint8_t* t, int row, int col) {
 }
 
 void Ppu_DrawBgTile(ChrBank bank, int tile, int x, int y, int palette) {
+    /* Nothing to do for a tile wholly outside the clip rectangle, such as the
+     * overworld's extra column and row past the screen's edges */
+    if (x >= g_ppu.clip_x1 || x + 8 <= g_ppu.clip_x0 || y >= g_ppu.clip_y1 || y + 8 <= g_ppu.clip_y0)
+        return;
     const uint8_t* t = Ppu_ChrTile(bank, tile);
     if (!t) return;
     int base = (palette & 3) * 4;
