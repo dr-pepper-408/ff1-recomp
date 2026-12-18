@@ -1158,7 +1158,7 @@ void Game_Draw(const GameContext* g) {
         Shop_Draw(&g->save);
     } else {
         load_map_palettes(g);
-        Ppu_Clear(0);
+        Ppu_Begin();   /* the map's tiles cover the screen, with a row and column to spare */
         int view_x = g->player.tile_x - PLAYER_SCREEN_TILE;
         int view_y = g->player.tile_y - PLAYER_SCREEN_TILE;
 

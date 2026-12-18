@@ -857,6 +857,23 @@ static void test_sfx(void) {
     CHECK(g_sq2_sfx == 60);
 }
 
+static void test_ppu_begin(void) {
+    /* Ppu_Begin resets the picture's state as Ppu_Clear does, but keeps its pixels */
+    Ppu_Clear(3);
+    Ppu_SetPixel(5, 5, 7);
+    Ppu_SetClip(8, 8, 16, 16);
+    Ppu_LogSprite(CHR_BANK_02, 0, 0, 0, 0, 0);
+    g_ppu.shake_x = 2;
+    g_ppu.emphasis = 1;
+    g_ppu.bg_rows = 10;
+    Ppu_SetMonochrome(4, 0, 100);
+    Ppu_Begin();
+    CHECK(g_ppu.pixels[5][5] == 7 && g_ppu.pixels[6][6] == 3);
+    CHECK(g_ppu.clip_x0 == 0 && g_ppu.clip_y0 == 0 && g_ppu.clip_x1 == PPU_WIDTH && g_ppu.clip_y1 == PPU_HEIGHT);
+    CHECK(g_ppu.sprite_count == 0 && g_ppu.shake_x == 0 && g_ppu.emphasis == 0);
+    CHECK(g_ppu.bg_rows == PPU_HEIGHT && g_ppu.mono_x1[4] == 0);
+}
+
 static void test_rom(void) {
     /* SHA-1: the standard examples */
     char hex[41];
@@ -900,6 +917,7 @@ int main(void) {
     test_rng();
     test_gold();
     test_screen_fx();
+    test_ppu_begin();
     test_save_layout();
     test_save_game();
     test_audio();
