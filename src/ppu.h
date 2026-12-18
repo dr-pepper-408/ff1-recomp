@@ -83,6 +83,10 @@ extern Ppu g_ppu;
  *  clip rectangle, visible BG rows, emphasis, monochrome and shake. */
 void Ppu_Clear(uint8_t index);
 
+/** Start a picture that will cover the whole buffer: Ppu_Clear without the
+ *  fill, so every pixel keeps its color until it is drawn over. */
+void Ppu_Begin(void);
+
 /** Load the full 32-entry palette RAM. */
 void Ppu_LoadPalettes(const uint8_t nes[32]);
 

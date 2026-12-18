@@ -43,9 +43,13 @@ void Ppu_SpriteGroup(int party) {
 }
 
 void Ppu_Clear(uint8_t index) {
+    memset(g_ppu.pixels, index & 0x1F, sizeof(g_ppu.pixels));
+    Ppu_Begin();
+}
+
+void Ppu_Begin(void) {
     s_group = 0;
     s_party = 0;
-    memset(g_ppu.pixels, index & 0x1F, sizeof(g_ppu.pixels));
     memset(g_ppu.overlay, PPU_OVERLAY_NONE, sizeof(g_ppu.overlay));
     Ppu_ResetClip();
     g_ppu.bg_top = 0;
