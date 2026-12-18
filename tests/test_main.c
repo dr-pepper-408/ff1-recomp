@@ -857,6 +857,24 @@ static void test_sfx(void) {
     CHECK(g_sq2_sfx == 60);
 }
 
+static void test_overlay(void) {
+    /* A tint shows until the next Ppu_Clear, which leaves the overlay empty */
+    static uint32_t rgba[PPU_HEIGHT * PPU_WIDTH];
+    Ppu_Clear(0);
+    Ppu_ToRGBA(rgba, PPU_WIDTH);
+    uint32_t plain = rgba[10 * PPU_WIDTH + 10];
+    Ppu_OverlayRect(8, 8, 16, 16, PPU_OVERLAY_GREEN);
+    Ppu_ToRGBA(rgba, PPU_WIDTH);
+    CHECK(rgba[10 * PPU_WIDTH + 10] != plain && rgba[30 * PPU_WIDTH + 30] == plain);
+    Ppu_Clear(0);
+    Ppu_ToRGBA(rgba, PPU_WIDTH);
+    CHECK(rgba[10 * PPU_WIDTH + 10] == plain);
+    int empty = 1;
+    for (int y = 0; y < PPU_HEIGHT; y++)
+        for (int x = 0; x < PPU_WIDTH; x++) empty &= g_ppu.overlay[y][x] == PPU_OVERLAY_NONE;
+    CHECK(empty);
+}
+
 static void test_rom(void) {
     /* SHA-1: the standard examples */
     char hex[41];
@@ -900,6 +918,7 @@ int main(void) {
     test_rng();
     test_gold();
     test_screen_fx();
+    test_overlay();
     test_save_layout();
     test_save_game();
     test_audio();
